@@ -1,9 +1,50 @@
-    0                        1             2
-0 NaN                      NaN           NaN
-1 NaN    📊 Dashboard Analítico           NaN
-2 NaN                      NaN           NaN
-3 NaN      Total de Productos:           815
-4 NaN  Precio Promedio Global:    414.814724
-5 NaN         Total de Marcas:            38
-6 NaN     Productos en Oferta:            23
-7 NaN     Categoría Principal:  PRE-ENTRENOS
+Row 0: {'LISTA DE PRECIOS': 'Suplementos Deportivos y Nutrición Agosto 2026', 'Unnamed: 1': nan, 'Unnamed: 2': nan}
+Row 1: {'LISTA DE PRECIOS': 'Precios en MXN', 'Unnamed: 1': nan, 'Unnamed: 2': nan}
+Row 2: {'LISTA DE PRECIOS': 'Cambios y modificaciones sin previo aviso', 'Unnamed: 1': nan, 'Unnamed: 2': nan}
+Row 3: {'LISTA DE PRECIOS': nan, 'Unnamed: 1': nan, 'Unnamed: 2': nan}
+Row 4: {'LISTA DE PRECIOS': 'APPLIED NUTRITION', 'Unnamed: 1': nan, 'Unnamed: 2': nan}
+Row 5: {'LISTA DE PRECIOS': 'CATEGORÍA', 'Unnamed: 1': 'PRODUCTO', 'Unnamed: 2': 'PRECIO'}
+Row 6: {'LISTA DE PRECIOS': 'PRE-ENTRENOS', 'Unnamed: 1': 'PUMP 3G FRUIT BURST', 'Unnamed: 2': 415}
+Row 7: {'LISTA DE PRECIOS': 'PRE-ENTRENOS', 'Unnamed: 1': 'PUMP 3G ICY BLU RAZZ', 'Unnamed: 2': 415}
+Row 8: {'LISTA DE PRECIOS': 'PRE-ENTRENOS', 'Unnamed: 1': 'PUMP 3G BLU RAZZ', 'Unnamed: 2': 415}
+Row 9: {'LISTA DE PRECIOS': 'PRE-ENTRENOS', 'Unnamed: 1': 'PUMP UNICORN', 'Unnamed: 2': 365}
+Row 10: {'LISTA DE PRECIOS': 'PRE-ENTRENOS', 'Unnamed: 1': 'PUMP SLUSH PUPPY', 'Unnamed: 2': 440}
+Row 11: {'LISTA DE PRECIOS': 'PRE-ENTRENOS', 'Unnamed: 1': 'PUMP BLUE RASPBERRY', 'Unnamed: 2': 365}
+Row 12: {'LISTA DE PRECIOS': 'PRE-ENTRENOS', 'Unnamed: 1': 'GEL ABE ICY BLUE RASPBERRY X 20 UNITS', 'Unnamed: 2': 470}
+Row 13: {'LISTA DE PRECIOS': 'PRE-ENTRENOS', 'Unnamed: 1': 'GEL ABE CANDY ICE BLAST X 20 UNITS', 'Unnamed: 2': 470}
+Row 14: {'LISTA DE PRECIOS': 'PRE-ENTRENOS', 'Unnamed: 1': 'GEL ABE ENERGY FLAVOUR X 20 UNITS', 'Unnamed: 2': 470}
+Row 15: {'LISTA DE PRECIOS': 'PRE-ENTRENOS', 'Unnamed: 1': 'GEL ABE FRUIT BURST X 20 UNITS', 'Unnamed: 2': 470}
+Row 16: {'LISTA DE PRECIOS': 'PRE-ENTRENOS', 'Unnamed: 1': 'GEL ABE TROPICAL VIBES X 20 UNITS', 'Unnamed: 2': 470}
+Row 17: {'LISTA DE PRECIOS': 'PRE-ENTRENOS', 'Unnamed: 1': 'GEL ABE COLA X 20 UNITS', 'Unnamed: 2': 470}
+Row 18: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'AMINO FUEL EAA 390G ICY BLUE RAZ', 'Unnamed: 2': 375}
+Row 19: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'AMINO FUEL EAA 390G FRUIT BURST', 'Unnamed: 2': 375}
+Row 20: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'AMINO FUEL EAA 390G FRUIT SALAD', 'Unnamed: 2': 375}
+Row 21: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'AMINO FUEL EAA 390G CHERRY LIMEADE', 'Unnamed: 2': 375}
+Row 22: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'AMINO FUEL EAA 390G PINEAPPLE MILLIONS', 'Unnamed: 2': 375}
+Row 23: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'AMINO FUEL EAA 390G RASPBERRY MOJITO', 'Unnamed: 2': 375}
+Row 24: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'AMINO FUEL EAA 390G COLA MILLIONS', 'Unnamed: 2': 375}
+Row 25: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'BCAA AMINO-HYDRATE 1.4KG ICY BLUE RASPBERRY', 'Unnamed: 2': 745}
+Row 26: {'LISTA DE PRECIOS': '-BCAA AMINOS', 'Unnamed: 1': 'BCAA AMINO-HYDRATE 1.4KG FRUIT BURST', 'Unnamed: 2': 745}
+Row 27: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'BCAA AMINO-HYDRATE 450G GREEN APPLE', 'Unnamed: 2': 350}
+Row 28: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'BCAA AMINO-HYDRATE 450G ICY BLUE RAZ', 'Unnamed: 2': 350}
+Row 29: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'BCAA AMINO-HYDRATE 450G LEMON & LIME', 'Unnamed: 2': 350}
+Row 30: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'BCAA AMINO-HYDRATE 450G ORANGE & MANGO', 'Unnamed: 2': 350}
+Row 31: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'BCAA AMINO-HYDRATE 450G PINEAPPLE', 'Unnamed: 2': 350}
+Row 32: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'BCAA AMINO-HYDRATE 450G WATERMELON', 'Unnamed: 2': 350}
+Row 33: {'LISTA DE PRECIOS': 'AMINOS-BCAA', 'Unnamed: 1': 'BCAA AMINO-HYDRATE 450G FRUIT BURST', 'Unnamed: 2': 350}
+Row 34: {'LISTA DE PRECIOS': 'VITAMINAS Y SUPLEMENTOS', 'Unnamed: 1': 'BCAA 6K 4:1:1 300 CAPSULES', 'Unnamed: 2': 340}
+Row 35: {'LISTA DE PRECIOS': 'PROTEINAS', 'Unnamed: 1': 'BEEF-XP 1.8KG BLACKCURRANT MILLIONS FLAVOUR', 'Unnamed: 2': 850}
+Row 36: {'LISTA DE PRECIOS': 'PROTEÍNAS', 'Unnamed: 1': 'BEEF-XP 1.8KG PINEAPPLE MILLIONS FLAVOUR', 'Unnamed: 2': 850}
+Row 37: {'LISTA DE PRECIOS': 'PROTEÍNAS', 'Unnamed: 1': 'BEEF-XP 1.8KG LEMON & MINT FLAVOUR', 'Unnamed: 2': 850}
+Row 38: {'LISTA DE PRECIOS': 'PROTEINAS', 'Unnamed: 1': 'BEEF-XP 1.8KG COLA MILLIONS', 'Unnamed: 2': 850}
+Row 39: {'LISTA DE PRECIOS': 'GANADOR', 'Unnamed: 1': 'BEEF-XP 3.3 KG PINE APPLE', 'Unnamed: 2': 800}
+Row 40: {'LISTA DE PRECIOS': 'BETA-ALAΝΙΝΑ', 'Unnamed: 1': 'BETA-ALANINE 1500MG 120 CAPS', 'Unnamed: 2': 280}
+Row 41: {'LISTA DE PRECIOS': 'CARBOHIDRATOS', 'Unnamed: 1': 'CARB X 1.2KG - UNFLAVOURED', 'Unnamed: 2': 420}
+Row 42: {'LISTA DE PRECIOS': 'CARBOHIDRATOS', 'Unnamed: 1': 'CARB X 1.2KG - COLA MILLIONS', 'Unnamed: 2': 420}
+Row 43: {'LISTA DE PRECIOS': 'COLÁGENOS', 'Unnamed: 1': 'COLLAGEN + COCONUT 180 CAPS', 'Unnamed: 2': 360}
+Row 44: {'LISTA DE PRECIOS': 'COLÁGENOS', 'Unnamed: 1': 'MARINE COLLAGEN 300G', 'Unnamed: 2': 500}
+Row 45: {'LISTA DE PRECIOS': 'COLÁGENOS', 'Unnamed: 1': 'MARINE COLLAGEN STRAWBERRY RASPBERRY 300G', 'Unnamed: 2': 500}
+Row 46: {'LISTA DE PRECIOS': 'COLÁGENOS', 'Unnamed: 1': 'MARINE COLLAGEN STRAWBERRY LEMONADE 300G', 'Unnamed: 2': 500}
+Row 47: {'LISTA DE PRECIOS': 'COLÁGENOS', 'Unnamed: 1': 'MARINE COLLAGEN CHERRY APPLE 300G', 'Unnamed: 2': 500}
+Row 48: {'LISTA DE PRECIOS': 'COLÁGENOS', 'Unnamed: 1': 'COLLAGEN PEPTIDES 300G', 'Unnamed: 2': 370}
+Row 49: {'LISTA DE PRECIOS': 'COLÁGENOS', 'Unnamed: 1': 'COLLAGEN 165G-CITRUS TWIST', 'Unnamed: 2': 290}

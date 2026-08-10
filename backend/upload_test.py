@@ -1,6 +1,6 @@
 import requests
 
-url = "http://localhost:8000/api/v1/upload-excel/"
+url = "https://astropos-production.up.railway.app/api/v1/upload-excel/"
 file_path = r"C:\Astro_Pos\backend\Lista_Precios_Agosto_mas_30_2026.xlsx"
 
 try:

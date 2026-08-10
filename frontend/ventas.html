@@ -299,8 +299,7 @@
                     <h4>${p.nombre}</h4>
                     <p class="brand-text">${p.marca || 'N/A'} | ${p.categoria || 'N/A'}</p>
                     <div class="price-info">
-                        <small>Costo: $${p.costo.toFixed(2)}</small>
-                        <span class="suggested-price">Sug: $${p.precio_sugerido.toFixed(2)}</span>
+                        <small>Costo Base: $${p.costo.toFixed(2)}</small>
                     </div>
                     <small>Stock: ${p.stock}</small>
                 </div>
@@ -327,9 +326,8 @@
                     barcode: product.codigo,
                     name: product.nombre,
                     cost: product.costo,
-                    suggested_price: product.precio_sugerido, // tracking the original
                     quantity: 1,
-                    final_price: product.precio_sugerido,
+                    final_price: product.costo,
                     reason_for_loss: ''
                 });
             }
@@ -375,7 +373,7 @@
             cartItemsContainer.innerHTML = cart.map((item, index) => {
                 const finalP = parseFloat(item.final_price);
                 const isLoss = finalP < item.cost;
-                const isDiff = finalP !== item.suggested_price;
+                const isDiff = finalP !== item.cost;
                 const total = item.quantity * finalP;
                 grandTotal += total;
 
@@ -384,7 +382,7 @@
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <div class="item-info">
                             <h4>${item.name}</h4>
-                            <small>Costo: $${item.cost.toFixed(2)} | Sugerido: $${item.suggested_price.toFixed(2)}</small>
+                            <small>Costo Base: $${item.cost.toFixed(2)}</small>
                         </div>
                         <button class="btn" style="background:var(--danger-color); padding: 5px 10px;" onclick="removeFromCart('${item.barcode}')">X</button>
                     </div>
@@ -415,7 +413,7 @@
             
             globalGrandTotal = grandTotal; // Guardar en variable global
             totalAmountEl.textContent = `$${grandTotal.toFixed(2)}`;
-            saveCart(); // Guardar cambios en el carrito
+            saveCart();
         }
 
         checkoutBtn.addEventListener('click', () => {
@@ -484,9 +482,8 @@
                     barcode: newProduct.codigo,
                     name: newProduct.nombre,
                     cost: newProduct.costo,
-                    suggested_price: newProduct.precio_sugerido,
                     quantity: 1,
-                    final_price: newProduct.precio_sugerido,
+                    final_price: newProduct.precio_sugerido, // Aquí sí dejamos el precio sugerido si lo puso manual
                     reason_for_loss: ''
                 });
 
@@ -514,7 +511,7 @@
                     barcode: item.barcode,
                     quantity: item.quantity,
                     final_price: item.final_price,
-                    reason_for_loss: item.final_price !== item.suggested_price ? item.reason_for_loss : null
+                    reason_for_loss: item.final_price !== item.cost ? item.reason_for_loss : null
                 }));
 
                 const saleData = {

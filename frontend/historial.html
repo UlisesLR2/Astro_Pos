@@ -55,6 +55,10 @@
                         <button class="btn filter-btn" data-filter="hoy" style="background: rgba(0, 240, 255, 0.1); border: 1px solid var(--astro-plasma);" onclick="quickFilter('hoy')">Hoy</button>
                         <button class="btn filter-btn" data-filter="mes" style="background: rgba(0, 240, 255, 0.1); border: 1px solid var(--astro-plasma);" onclick="quickFilter('mes')">Mes</button>
                         <button class="btn filter-btn" data-filter="año" style="background: rgba(0, 240, 255, 0.1); border: 1px solid var(--astro-plasma);" onclick="quickFilter('año')">Año</button>
+
+                        <div style="flex-grow: 1; text-align: right;">
+                            <button id="btn-delete-sales" class="btn" style="background: var(--danger-color); color: white; display: none;" onclick="deleteSelectedSales()">🗑️ Borrar Tickets Seleccionados</button>
+                        </div>
                     </div>
 
                     <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem;">
@@ -79,9 +83,11 @@
         const startDateInput = document.getElementById('start-date');
         const endDateInput = document.getElementById('end-date');
         const historyContainer = document.getElementById('history-container');
+        const deleteBtn = document.getElementById('btn-delete-sales');
         
         let currentPage = 1;
         const PAGE_LIMIT = 15;
+        let selectedSales = new Set();
 
         document.addEventListener('DOMContentLoaded', () => {
             // Establecer bienvenida
@@ -147,6 +153,8 @@
 
         async function loadHistory(start, end, page = 1, ticketId = null) {
             historyContainer.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 2rem;">Cargando...</div>';
+            selectedSales.clear();
+            updateDeleteBtnState();
             
             const response = await API.getSalesHistory(start, end, page, PAGE_LIMIT, ticketId);
             const sales = response.items || [];
@@ -179,13 +187,16 @@
                 });
 
                 html += `
-                <div class="ticket-card">
-                    <div class="ticket-header" onclick="toggleTicket(${sale.id})">
-                        <div>
-                            <h3 style="margin: 0; color: white;">Ticket #${sale.id}</h3>
-                            <small style="color: var(--text-secondary);">${dateStr} a las ${timeStr}</small>
+                <div class="ticket-card" id="ticket-card-${sale.id}">
+                    <div class="ticket-header" style="align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="checkbox" class="sale-checkbox" value="${sale.id}" onchange="toggleSaleSelection(this, ${sale.id})" style="transform: scale(1.5); cursor: pointer;" title="Seleccionar para borrar">
+                            <div onclick="toggleTicket(${sale.id})" style="cursor: pointer;">
+                                <h3 style="margin: 0; color: white;">Ticket #${sale.id}</h3>
+                                <small style="color: var(--text-secondary);">${dateStr} a las ${timeStr}</small>
+                            </div>
                         </div>
-                        <div class="ticket-summary">
+                        <div class="ticket-summary" onclick="toggleTicket(${sale.id})" style="cursor: pointer; flex-grow: 1; justify-content: flex-end;">
                             <div>Total: <span class="total">$${sale.total_amount.toFixed(2)}</span> <span style="font-size: 0.8rem; background: var(--surface-color); padding: 2px 6px; border-radius: 4px; color: var(--astro-plasma); margin-left: 5px; border: 1px solid var(--astro-plasma);">${sale.payment_method || 'Efectivo'}</span></div>
                             <div>Ganancia: <span class="profit">+$${sale.total_profit.toFixed(2)}</span></div>
                             <span id="icon-${sale.id}" style="color: var(--astro-plasma); font-size: 1.2rem;">▼</span>
@@ -234,6 +245,53 @@
             }
 
             historyContainer.innerHTML = html;
+        }
+
+        function toggleSaleSelection(checkbox, id) {
+            if (checkbox.checked) {
+                selectedSales.add(id);
+                document.getElementById(`ticket-card-${id}`).style.borderColor = 'var(--danger-color)';
+            } else {
+                selectedSales.delete(id);
+                document.getElementById(`ticket-card-${id}`).style.borderColor = 'rgba(255,255,255,0.1)';
+            }
+            updateDeleteBtnState();
+        }
+
+        function updateDeleteBtnState() {
+            if (selectedSales.size > 0) {
+                deleteBtn.style.display = 'inline-block';
+                deleteBtn.textContent = `🗑️ Borrar ${selectedSales.size} Ticket(s)`;
+            } else {
+                deleteBtn.style.display = 'none';
+            }
+        }
+
+        async function deleteSelectedSales() {
+            if (selectedSales.size === 0) return;
+            const ids = Array.from(selectedSales);
+            
+            if (confirm(`¿Estás SEGURO de que deseas borrar permanentemente ${ids.length} ticket(s)?\n\nEl stock de estos productos se restaurará automáticamente.`)) {
+                try {
+                    deleteBtn.disabled = true;
+                    deleteBtn.textContent = 'Borrando...';
+                    
+                    await API.deleteSales(ids);
+                    alert("Ventas eliminadas correctamente.");
+                    
+                    // Recargar la página actual
+                    const ticketId = document.getElementById('search-ticket-id').value;
+                    if (ticketId) {
+                        loadHistory(null, null, currentPage, ticketId);
+                    } else {
+                        loadHistory(startDateInput.value, endDateInput.value, currentPage);
+                    }
+                } catch (error) {
+                    alert("Error al borrar ventas: " + error.message);
+                } finally {
+                    deleteBtn.disabled = false;
+                }
+            }
         }
 
         function changePage(direction) {

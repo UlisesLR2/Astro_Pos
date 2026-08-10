@@ -139,5 +139,18 @@ const API = {
             console.error(e);
             return { items: [], total_pages: 0, page: 1 };
         }
+    },
+
+    async deleteSales(saleIds) {
+        const res = await fetch(`${API_URL}/sales/`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sale_ids: saleIds })
+        });
+        if (!res.ok) {
+            const error = await res.json();
+            throw new Error(error.detail || 'Error al eliminar ventas');
+        }
+        return await res.json();
     }
 };

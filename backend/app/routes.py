@@ -488,3 +488,51 @@ def discount_all_products(db: Session = Depends(get_db)):
         "status": "success", 
         "message": f"Se restaron 30 pesos al precio actual de {count} productos."
     }
+
+@router.put("/products/fix-costs/")
+def fix_base_costs(db: Session = Depends(get_db)):
+    """Resta 30 pesos al purchase_cost y sale_price de la lista actual."""
+    from sqlalchemy import case
+    latest_list = db.query(models.MonthlyList).order_by(desc(models.MonthlyList.upload_date)).first()
+    if not latest_list:
+        raise HTTPException(status_code=400, detail="No hay lista de precios activa.")
+
+    count = db.query(models.ProductMonthlyPrice).filter(
+        models.ProductMonthlyPrice.monthly_list_id == latest_list.id
+    ).update({
+        models.ProductMonthlyPrice.purchase_cost: case(
+            (models.ProductMonthlyPrice.purchase_cost >= 30.0, models.ProductMonthlyPrice.purchase_cost - 30.0),
+            else_=models.ProductMonthlyPrice.purchase_cost
+        ),
+        models.ProductMonthlyPrice.sale_price: case(
+            (models.ProductMonthlyPrice.sale_price >= 30.0, models.ProductMonthlyPrice.sale_price - 30.0),
+            else_=models.ProductMonthlyPrice.sale_price
+        )
+    }, synchronize_session=False)
+    db.commit()
+    return {"status": "success", "message": f"Costos base corregidos para {count} productos."}
+
+@router.delete("/sales/")
+def delete_sales(request: schemas.SalesDeleteRequest, db: Session = Depends(get_db)):
+    """Borra múltiples ventas y restaura el stock."""
+    sales = db.query(models.Sale).filter(models.Sale.id.in_(request.sale_ids)).all()
+    if not sales:
+        raise HTTPException(status_code=404, detail="No se encontraron las ventas especificadas.")
+    
+    latest_list = db.query(models.MonthlyList).order_by(desc(models.MonthlyList.upload_date)).first()
+    
+    if latest_list:
+        for sale in sales:
+            for detail in sale.details:
+                active_price = db.query(models.ProductMonthlyPrice).filter(
+                    models.ProductMonthlyPrice.product_id == detail.product_id,
+                    models.ProductMonthlyPrice.monthly_list_id == latest_list.id
+                ).first()
+                if active_price:
+                    active_price.stock += detail.quantity
+                    
+    db.query(models.SaleDetail).filter(models.SaleDetail.sale_id.in_(request.sale_ids)).delete(synchronize_session=False)
+    db.query(models.Sale).filter(models.Sale.id.in_(request.sale_ids)).delete(synchronize_session=False)
+    db.commit()
+    
+    return {"status": "success", "message": f"{len(sales)} tickets eliminados exitosamente."}

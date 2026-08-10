@@ -21,7 +21,10 @@ class LoginRequest(BaseModel):
 # Producto fuera de catálogo
 class CustomProductCreate(BaseModel):
     name: str
-    brand: str = "N/A"
-    category: str = "Extra"
+    brand: Optional[str] = "N/A"
+    category: Optional[str] = "Extra"
     purchase_cost: float
     sale_price: float
+
+class SalesDeleteRequest(BaseModel):
+    sale_ids: list[int]
