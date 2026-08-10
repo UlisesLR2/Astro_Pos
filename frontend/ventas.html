@@ -40,13 +40,23 @@
             <div class="pos-container">
                 <section class="products-area glass-panel" style="position: relative;">
                     
-                    <!-- VISTA 1: MARCAS -->
+                    <!-- VISTA 1: MARCAS Y BÚSQUEDA GLOBAL -->
                     <div id="brands-view">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
                             <h2>Selecciona una Marca</h2>
+                            <div style="flex-grow: 1; text-align: right; min-width: 200px;">
+                                <input type="text" id="global-search" placeholder="Búsqueda rápida de producto o SKU..." style="padding: 0.8rem; border-radius: 8px; width: 100%; max-width: 400px; background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--astro-plasma); font-size: 1rem;">
+                            </div>
                         </div>
+                        
+                        <!-- Grid de marcas -->
                         <div id="brands-grid" class="dashboard-widgets" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; max-height: 65vh; overflow-y: auto;">
                             <!-- JS injects brand cards here -->
+                        </div>
+                        
+                        <!-- Grid global de productos (oculto por defecto) -->
+                        <div id="global-products-grid" class="dashboard-widgets" style="display: none; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; max-height: 65vh; overflow-y: auto;">
+                            <!-- JS injects global search results here -->
                         </div>
                     </div>
 
@@ -286,6 +296,44 @@
 
         searchInput.addEventListener('input', filterCatalog);
         categoryFilter.addEventListener('change', filterCatalog);
+
+        const globalSearchInput = document.getElementById('global-search');
+        const globalProductsGrid = document.getElementById('global-products-grid');
+
+        if(globalSearchInput) {
+            globalSearchInput.addEventListener('input', () => {
+                const term = globalSearchInput.value.toLowerCase().trim();
+                if (term.length === 0) {
+                    brandsGrid.style.display = 'grid';
+                    globalProductsGrid.style.display = 'none';
+                } else {
+                    brandsGrid.style.display = 'none';
+                    globalProductsGrid.style.display = 'grid';
+                    
+                    const globalResults = allProducts.filter(p => 
+                        p.nombre.toLowerCase().includes(term) || 
+                        p.codigo.toLowerCase().includes(term) ||
+                        (p.marca && p.marca.toLowerCase().includes(term))
+                    );
+                    
+                    if (globalResults.length === 0) {
+                        globalProductsGrid.innerHTML = '<p style="color:var(--text-secondary); grid-column: 1/-1;">No se encontraron productos.</p>';
+                    } else {
+                        globalProductsGrid.innerHTML = globalResults.map(p => `
+                            <div class="product-card" onclick="addToCart('${p.codigo}')">
+                                <div class="status-indicator status-${p.semaforo}"></div>
+                                <h4>${p.nombre}</h4>
+                                <p class="brand-text">${p.marca || 'N/A'} | ${p.categoria || 'N/A'}</p>
+                                <div class="price-info">
+                                    <small>Costo Base: $${p.costo.toFixed(2)}</small>
+                                </div>
+                                <small>Stock: ${p.stock}</small>
+                            </div>
+                        `).join('');
+                    }
+                }
+            });
+        }
 
         function renderProducts() {
             if(filteredProducts.length === 0) {
