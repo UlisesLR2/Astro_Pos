@@ -330,6 +330,46 @@ def get_sales_history(
         "items": items
     }
 
+@router.post("/products/custom/")
+async def create_custom_product(custom_data: schemas.CustomProductCreate, db: Session = Depends(get_db)):
+    """Crea un producto fuera de catálogo de forma rápida."""
+    import uuid
+    latest_list = db.query(models.MonthlyList).order_by(desc(models.MonthlyList.upload_date)).first()
+    if not latest_list:
+        raise HTTPException(status_code=400, detail="No hay lista mensual activa.")
+        
+    barcode = f"CUSTOM-{uuid.uuid4().hex[:6].upper()}"
+    
+    new_product = models.Product(
+        barcode=barcode,
+        name=custom_data.name,
+        brand=custom_data.brand,
+        category=custom_data.category
+    )
+    db.add(new_product)
+    db.flush()
+    
+    new_price = models.ProductMonthlyPrice(
+        product_id=new_product.id,
+        monthly_list_id=latest_list.id,
+        purchase_cost=custom_data.purchase_cost,
+        sale_price=custom_data.sale_price,
+        stock=999
+    )
+    db.add(new_price)
+    db.commit()
+    
+    return {
+        "codigo": barcode,
+        "nombre": new_product.name,
+        "marca": new_product.brand,
+        "categoria": new_product.category,
+        "costo": float(new_price.purchase_cost),
+        "precio_sugerido": float(new_price.sale_price),
+        "stock": new_price.stock,
+        "semaforo": "verde"
+    }
+
 @router.post("/sales/")
 async def create_sale(sale_data: schemas.SaleCreate, db: Session = Depends(get_db)):
     # 1. Buscar cuál es la lista mensual más reciente (la activa)

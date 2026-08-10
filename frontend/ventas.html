@@ -57,11 +57,12 @@
                             <h2 id="current-brand-title" style="margin: 0; font-size: 1.5rem; text-transform: uppercase; color: var(--astro-plasma);">Marca</h2>
                         </div>
                         
-                        <div class="filters" style="display: flex; gap: 10px; margin-bottom: 1rem;">
-                            <input type="text" id="search-input" placeholder="Buscar producto o SKU..." style="padding: 0.5rem; border-radius: 5px; flex: 2; background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--astro-plasma);">
-                            <select id="category-filter" style="padding: 0.5rem; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid rgba(0,240,255,0.3); flex: 1;">
+                        <div class="filters" style="display: flex; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap;">
+                            <input type="text" id="search-input" placeholder="Buscar producto o SKU..." style="padding: 0.5rem; border-radius: 5px; flex: 2; background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--astro-plasma); min-width: 150px;">
+                            <select id="category-filter" style="padding: 0.5rem; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid rgba(0,240,255,0.3); flex: 1; min-width: 120px;">
                                 <option value="">Todas las Categorías</option>
                             </select>
+                            <button class="btn" style="background: var(--astro-gold); color: #000; font-weight: bold; border: none; padding: 0.5rem 1rem; border-radius: 5px; white-space: nowrap;" onclick="openCustomProductModal()">+ Fuera de Catálogo</button>
                         </div>
 
                         <div id="products-grid" class="dashboard-widgets" style="max-height: 55vh; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">
@@ -108,6 +109,44 @@
             <div style="display: flex; gap: 10px; justify-content: flex-end;">
                 <button class="btn" style="background: var(--danger-color); color: white; border: none; font-weight: bold;" onclick="closePaymentModal()">Cancelar</button>
                 <button class="btn" style="background: var(--success-color);" id="confirm-payment-btn" onclick="processPayment()">Confirmar y Cobrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Custom Product -->
+    <div id="custom-product-modal" class="modal">
+        <div class="modal-content glass-panel" style="max-width: 400px; text-align: left;">
+            <h2 style="color: var(--astro-gold); margin-bottom: 15px; text-align: center;">Agregar Producto Manual</h2>
+            
+            <div style="margin-bottom: 1rem;">
+                <label style="color: var(--text-secondary); font-size: 0.85rem;">Nombre del Producto (Ej: Proteína Nueva)</label>
+                <input type="text" id="cp-name" style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.5); border: 1px solid var(--astro-plasma); color: white; border-radius: 5px;" required>
+            </div>
+            
+            <div style="margin-bottom: 1rem;">
+                <label style="color: var(--text-secondary); font-size: 0.85rem;">Marca (Opcional, Ej: MyProtein)</label>
+                <input type="text" id="cp-brand" style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.5); border: 1px solid var(--astro-plasma); color: white; border-radius: 5px;">
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label style="color: var(--text-secondary); font-size: 0.85rem;">Categoría (Opcional, Ej: Polvo)</label>
+                <input type="text" id="cp-category" style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.5); border: 1px solid var(--astro-plasma); color: white; border-radius: 5px;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem;">
+                <div>
+                    <label style="color: var(--text-secondary); font-size: 0.85rem;">Costo Real ($)</label>
+                    <input type="number" id="cp-cost" step="0.01" style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.5); border: 1px solid var(--astro-plasma); color: white; border-radius: 5px;" required>
+                </div>
+                <div>
+                    <label style="color: var(--text-secondary); font-size: 0.85rem;">Precio Venta ($)</label>
+                    <input type="number" id="cp-price" step="0.01" style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.5); border: 1px solid var(--astro-plasma); color: white; border-radius: 5px;" required>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button class="btn" style="background: var(--danger-color); color: white; border: none; font-weight: bold;" onclick="closeCustomProductModal()">Cancelar</button>
+                <button class="btn" style="background: var(--success-color);" id="save-cp-btn" onclick="saveCustomProduct()">Guardar y Agregar</button>
             </div>
         </div>
     </div>
@@ -397,6 +436,69 @@
 
         function closePaymentModal() {
             document.getElementById('payment-modal').style.display = 'none';
+        }
+
+        function openCustomProductModal() {
+            document.getElementById('cp-name').value = '';
+            document.getElementById('cp-brand').value = '';
+            document.getElementById('cp-category').value = '';
+            document.getElementById('cp-cost').value = '';
+            document.getElementById('cp-price').value = '';
+            document.getElementById('custom-product-modal').style.display = 'block';
+        }
+
+        function closeCustomProductModal() {
+            document.getElementById('custom-product-modal').style.display = 'none';
+        }
+
+        async function saveCustomProduct() {
+            const name = document.getElementById('cp-name').value.trim();
+            const brand = document.getElementById('cp-brand').value.trim() || 'N/A';
+            const category = document.getElementById('cp-category').value.trim() || 'Extra';
+            const cost = parseFloat(document.getElementById('cp-cost').value);
+            const price = parseFloat(document.getElementById('cp-price').value);
+
+            if (!name || isNaN(cost) || isNaN(price)) {
+                alert("Por favor, llena el nombre, costo real y precio de venta.");
+                return;
+            }
+
+            const btn = document.getElementById('save-cp-btn');
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+
+            try {
+                const newProduct = await API.createCustomProduct({
+                    name: name,
+                    brand: brand,
+                    category: category,
+                    purchase_cost: cost,
+                    sale_price: price
+                });
+
+                // Add to local allProducts array so it's available
+                allProducts.push(newProduct);
+                
+                // Add directly to cart
+                cart.push({
+                    barcode: newProduct.codigo,
+                    name: newProduct.nombre,
+                    cost: newProduct.costo,
+                    suggested_price: newProduct.precio_sugerido,
+                    quantity: 1,
+                    final_price: newProduct.precio_sugerido,
+                    reason_for_loss: ''
+                });
+
+                updateCartUI();
+                closeCustomProductModal();
+                alert(`Producto '${newProduct.nombre}' agregado al carrito exitosamente.`);
+            } catch (error) {
+                alert(error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Guardar y Agregar';
+            }
         }
 
         async function processPayment() {

@@ -18,3 +18,10 @@ class LoginRequest(BaseModel):
     username: str
     password: str
 
+# Producto fuera de catálogo
+class CustomProductCreate(BaseModel):
+    name: str
+    brand: str = "N/A"
+    category: str = "Extra"
+    purchase_cost: float
+    sale_price: float

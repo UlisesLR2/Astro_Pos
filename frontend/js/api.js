@@ -87,6 +87,19 @@ const API = {
         return await res.json();
     },
 
+    async createCustomProduct(productData) {
+        const res = await fetch(`${API_URL}/products/custom/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(productData)
+        });
+        if (!res.ok) {
+            const error = await res.json();
+            throw new Error(error.detail || 'Error al crear producto personalizado');
+        }
+        return await res.json();
+    },
+
     async getDashboardStats(startDate = null, endDate = null) {
         try {
             let url = `${API_URL}/dashboard-stats/`;
