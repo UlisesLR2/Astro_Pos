@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import List
+from typing import List, Optional
 
 # Lo que nos enviará el frontend por cada producto vendido
 class SaleItemCreate(BaseModel):
