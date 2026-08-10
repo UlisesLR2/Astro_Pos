@@ -53,7 +53,7 @@
                                     <th style="padding: 10px;">Marca</th>
                                     <th style="padding: 10px;">Categoría</th>
                                     <th style="padding: 10px;">Stock</th>
-                                    <th style="padding: 10px;">Precio Sugerido</th>
+                                    <th style="padding: 10px;">Costo Base</th>
                                 </tr>
                             </thead>
                             <tbody id="inventory-table-body">
@@ -110,7 +110,7 @@
                         <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background: ${p.semaforo === 'verde' ? '#00ff88' : p.semaforo === 'amarillo' ? '#ffbe0b' : '#ff2a2a'}; margin-right:5px; box-shadow: 0 0 5px ${p.semaforo === 'verde' ? '#00ff88' : p.semaforo === 'amarillo' ? '#ffbe0b' : '#ff2a2a'}"></span>
                         <input type="number" min="0" value="${p.stock}" onchange="handleStockChange('${p.codigo}', this.value)" style="width: 70px; padding: 5px; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--astro-plasma);">
                     </td>
-                    <td style="padding: 10px; color: var(--astro-plasma);">$${p.precio_sugerido.toFixed(2)}</td>
+                    <td style="padding: 10px; color: var(--astro-plasma);">$${p.costo.toFixed(2)}</td>
                 </tr>
             `).join('');
         }
