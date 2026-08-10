@@ -1,0 +1,9 @@
+    0                        1             2
+0 NaN                      NaN           NaN
+1 NaN    📊 Dashboard Analítico           NaN
+2 NaN                      NaN           NaN
+3 NaN      Total de Productos:           815
+4 NaN  Precio Promedio Global:    414.814724
+5 NaN         Total de Marcas:            38
+6 NaN     Productos en Oferta:            23
+7 NaN     Categoría Principal:  PRE-ENTRENOS

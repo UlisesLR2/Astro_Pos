@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astro POS - Historial de Ventas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Seguridad y Sesión -->
+    <script src="js/auth.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar glass-panel">
+            <div class="logo">
+                <img src="Logo_astro.png" alt="Astro POS" style="max-width: 150px; display: block; filter: drop-shadow(0 0 10px var(--astro-plasma)); margin-bottom: 10px;">
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Dashboard</a></li>
+                <li><a href="ventas.html">Punto de Venta</a></li>
+                <li><a href="historial.html" class="active">Historial de Ventas</a></li>
+                <li><a href="productos.html">Catálogo (SKUs)</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar glass-panel">
+                <div>
+                    <h1>Historial Detallado de Ventas</h1>
+                    <p class="welcome-text" id="welcome-date" style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 5px;"></p>
+                </div>
+                <div class="user-profile">
+                    <button class="logout-btn" onclick="logout()">⏻ Salir</button>
+                </div>
+            </header>
+
+            <div class="dashboard-widgets" style="display: block; margin-top: 2rem;">
+                <section class="glass-panel" style="margin-bottom: 1.5rem;">
+                    <div style="display: flex; gap: 1rem; align-items: flex-end;">
+                        <div>
+                            <label style="display:block; color:var(--text-secondary); font-size:0.85rem; margin-bottom:5px;">Desde:</label>
+                            <input type="date" id="start-date" style="padding: 0.5rem; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--astro-plasma);">
+                        </div>
+                        <div>
+                            <label style="display:block; color:var(--text-secondary); font-size:0.85rem; margin-bottom:5px;">Hasta:</label>
+                            <input type="date" id="end-date" style="padding: 0.5rem; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--astro-plasma);">
+                        </div>
+                        <button class="btn" onclick="applyCustomFilter()" style="margin-right: 15px;">Filtrar Rango</button>
+                        
+                        <div style="border-left: 1px solid rgba(255,255,255,0.2); height: 35px; margin: 0 10px;"></div>
+                        
+                        <button class="btn filter-btn" data-filter="hoy" style="background: rgba(0, 240, 255, 0.1); border: 1px solid var(--astro-plasma);" onclick="quickFilter('hoy')">Hoy</button>
+                        <button class="btn filter-btn" data-filter="mes" style="background: rgba(0, 240, 255, 0.1); border: 1px solid var(--astro-plasma);" onclick="quickFilter('mes')">Mes</button>
+                        <button class="btn filter-btn" data-filter="año" style="background: rgba(0, 240, 255, 0.1); border: 1px solid var(--astro-plasma);" onclick="quickFilter('año')">Año</button>
+                    </div>
+
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; align-items: flex-end; gap: 1rem;">
+                        <div>
+                            <label style="display:block; color:var(--text-secondary); font-size:0.85rem; margin-bottom:5px;">🔍 Buscar por # Ticket:</label>
+                            <input type="number" id="search-ticket-id" placeholder="Ej: 25" style="padding: 0.5rem; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--astro-plasma);">
+                        </div>
+                        <button class="btn" onclick="searchTicket()">Buscar Ticket</button>
+                        <button class="btn" style="background: transparent; color: var(--text-secondary); border: 1px solid rgba(255,255,255,0.2);" onclick="clearSearch()">Limpiar Búsqueda</button>
+                    </div>
+                </section>
+
+                <section id="history-container">
+                    <div style="text-align: center; color: var(--text-secondary); padding: 2rem;">Cargando historial...</div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        const startDateInput = document.getElementById('start-date');
+        const endDateInput = document.getElementById('end-date');
+        const historyContainer = document.getElementById('history-container');
+        
+        let currentPage = 1;
+        const PAGE_LIMIT = 15;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Establecer bienvenida
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const todayStr = new Date().toLocaleDateString('es-ES', options);
+            document.getElementById('welcome-date').textContent = `Bienvenido Armando - ${todayStr}`;
+            
+            quickFilter('hoy');
+        });
+
+        function quickFilter(type) {
+            // Actualizar clases visuales
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active-filter'));
+            const activeBtn = document.querySelector(`.filter-btn[data-filter="${type}"]`);
+            if(activeBtn) activeBtn.classList.add('active-filter');
+
+            const today = new Date();
+            let start = new Date();
+            let end = new Date();
+
+            if (type === 'hoy') {
+                // nada que ajustar, start y end son hoy
+            } else if (type === 'mes') {
+                start = new Date(today.getFullYear(), today.getMonth(), 1);
+            } else if (type === 'año') {
+                start = new Date(today.getFullYear(), 0, 1); // 1 de Enero
+            }
+
+            const startStr = start.toISOString().split('T')[0];
+            const endStr = end.toISOString().split('T')[0];
+            
+            startDateInput.value = startStr;
+            endDateInput.value = endStr;
+            
+            currentPage = 1;
+            loadHistory(startStr, endStr, currentPage);
+        }
+
+        function applyCustomFilter() {
+            if(!startDateInput.value || !endDateInput.value) {
+                alert("Por favor selecciona ambas fechas.");
+                return;
+            }
+            // Quitar clase visual porque es personalizado
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active-filter'));
+            currentPage = 1;
+            loadHistory(startDateInput.value, endDateInput.value, currentPage);
+        }
+
+        function searchTicket() {
+            const ticketId = document.getElementById('search-ticket-id').value;
+            if(!ticketId) return;
+            // Quitar clase visual
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active-filter'));
+            currentPage = 1;
+            loadHistory(null, null, currentPage, ticketId);
+        }
+
+        function clearSearch() {
+            document.getElementById('search-ticket-id').value = '';
+            quickFilter('hoy');
+        }
+
+        async function loadHistory(start, end, page = 1, ticketId = null) {
+            historyContainer.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 2rem;">Cargando...</div>';
+            
+            const response = await API.getSalesHistory(start, end, page, PAGE_LIMIT, ticketId);
+            const sales = response.items || [];
+            
+            if (!sales || sales.length === 0) {
+                historyContainer.innerHTML = '<div class="glass-panel" style="text-align: center; color: var(--text-secondary); padding: 3rem;">No se encontraron ventas en este periodo.</div>';
+                return;
+            }
+
+            let html = '';
+            sales.forEach(sale => {
+                const dateObj = new Date(sale.sale_date);
+                const dateStr = dateObj.toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' });
+                const timeStr = dateObj.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+                
+                let detailsHtml = '';
+                sale.details.forEach(d => {
+                    const priceDiff = d.historical_price - d.historical_cost;
+                    const marginColor = priceDiff < 0 ? 'var(--danger-color)' : (priceDiff === 0 ? 'var(--astro-gold)' : 'var(--success-color)');
+                    
+                    detailsHtml += `
+                    <tr>
+                        <td><strong>${d.product_name}</strong><br><small style="color:var(--astro-plasma)">${d.brand || '-'}</small></td>
+                        <td style="text-align: center;">${d.quantity}</td>
+                        <td style="text-align: right;">$${d.historical_cost.toFixed(2)}</td>
+                        <td style="text-align: right; color: var(--text-primary); font-weight: bold;">$${d.historical_price.toFixed(2)}</td>
+                        <td style="text-align: right; color: ${marginColor};">$${d.profit.toFixed(2)}</td>
+                        <td style="color: var(--astro-gold); font-size: 0.9rem;">${d.reason_for_loss ? '📝 ' + d.reason_for_loss : '-'}</td>
+                    </tr>`;
+                });
+
+                html += `
+                <div class="ticket-card">
+                    <div class="ticket-header" onclick="toggleTicket(${sale.id})">
+                        <div>
+                            <h3 style="margin: 0; color: white;">Ticket #${sale.id}</h3>
+                            <small style="color: var(--text-secondary);">${dateStr} a las ${timeStr}</small>
+                        </div>
+                        <div class="ticket-summary">
+                            <div>Total: <span class="total">$${sale.total_amount.toFixed(2)}</span> <span style="font-size: 0.8rem; background: var(--surface-color); padding: 2px 6px; border-radius: 4px; color: var(--astro-plasma); margin-left: 5px; border: 1px solid var(--astro-plasma);">${sale.payment_method || 'Efectivo'}</span></div>
+                            <div>Ganancia: <span class="profit">+$${sale.total_profit.toFixed(2)}</span></div>
+                            <span id="icon-${sale.id}" style="color: var(--astro-plasma); font-size: 1.2rem;">▼</span>
+                        </div>
+                    </div>
+                    <div class="ticket-body" id="body-${sale.id}" style="display: none;">
+                        <table class="history-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th style="text-align: center;">Cant.</th>
+                                    <th style="text-align: right;">Costo Orig.</th>
+                                    <th style="text-align: right;">Precio Dado</th>
+                                    <th style="text-align: right;">Margen</th>
+                                    <th>Observaciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${detailsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                `;
+            });
+
+            // Agregar controles de paginación
+            if (response.total_pages > 1) {
+                html += `
+                <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 1.5rem;">
+                    <button class="btn" style="background: var(--astro-plasma); color: black; font-weight: bold; border: 1px solid var(--astro-plasma);" 
+                            onclick="changePage(-1)" ${response.page === 1 ? 'disabled' : ''}>&laquo; Anterior</button>
+                            
+                    <span style="color: var(--text-secondary);">
+                        Página 
+                        <input type="number" min="1" max="${response.total_pages}" value="${response.page}" 
+                               onchange="jumpToPage(this.value, ${response.total_pages})"
+                               style="width: 60px; padding: 5px; text-align: center; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--astro-plasma); margin: 0 5px;"> 
+                        de ${response.total_pages}
+                    </span>
+                    
+                    <button class="btn" style="background: var(--astro-plasma); color: black; font-weight: bold; border: 1px solid var(--astro-plasma);" 
+                            onclick="changePage(1)" ${response.page === response.total_pages ? 'disabled' : ''}>Siguiente &raquo;</button>
+                </div>
+                `;
+            }
+
+            historyContainer.innerHTML = html;
+        }
+
+        function changePage(direction) {
+            currentPage += direction;
+            const ticketId = document.getElementById('search-ticket-id').value;
+            if (ticketId) {
+                loadHistory(null, null, currentPage, ticketId);
+            } else {
+                loadHistory(startDateInput.value, endDateInput.value, currentPage);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function jumpToPage(val, maxPage) {
+            let page = parseInt(val);
+            if (isNaN(page) || page < 1) page = 1;
+            if (page > maxPage) page = maxPage;
+            
+            currentPage = page;
+            const ticketId = document.getElementById('search-ticket-id').value;
+            if (ticketId) {
+                loadHistory(null, null, currentPage, ticketId);
+            } else {
+                loadHistory(startDateInput.value, endDateInput.value, currentPage);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleTicket(id) {
+            const body = document.getElementById(`body-${id}`);
+            const icon = document.getElementById(`icon-${id}`);
+            if (body.style.display === 'none') {
+                body.style.display = 'block';
+                icon.textContent = '▲';
+            } else {
+                body.style.display = 'none';
+                icon.textContent = '▼';
+            }
+        }
+    </script>
+</body>
+</html>

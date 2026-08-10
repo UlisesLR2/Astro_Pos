@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astro POS - System Login</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="login-body">
+
+    <!-- Intro Animation Layer -->
+    <div id="intro-screen">
+        <!-- Imagen del logo en grande -->
+        <img src="Logo_astro.png" alt="Astro Flying" class="flying-astro" style="mix-blend-mode: screen;">
+    </div>
+
+    <div class="login-container glass-panel gradient-border">
+        <div class="login-logo">
+            <img src="Logo_astro.png" alt="Astro POS Logo"
+                style="max-width: 220px; margin: 0 auto 10px auto; display: block; filter: drop-shadow(0 0 20px var(--astro-plasma));">
+            <div class="subtitle">System Core Access</div>
+        </div>
+
+        <form id="loginForm" class="login-form">
+            <div class="input-group">
+                <label for="username">Piloto / Administrador</label>
+                <input type="email" id="username" placeholder="Armando#42astro@musclestore.com" required
+                    autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <label for="password">Código de Acceso (Contraseña)</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" placeholder="••••••••••••••" required>
+                    <button type="button" class="toggle-password" id="togglePasswordBtn"
+                        title="Mostrar/Ocultar contraseña">👁️</button>
+                </div>
+            </div>
+
+            <div id="error-msg" class="login-error"></div>
+
+            <button type="submit" class="btn btn-login">Inicializar Sistema</button>
+        </form>
+    </div>
+
+    <script>
+        // Manejar el intro de Astroboy
+        document.addEventListener("DOMContentLoaded", () => {
+            setTimeout(() => {
+                const introScreen = document.getElementById('intro-screen');
+                if (introScreen) {
+                    introScreen.classList.add('fade-out');
+                    setTimeout(() => { introScreen.style.display = 'none'; }, 800);
+                }
+            }, 2500); // Tiempo que dura el vuelo (2.5s)
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-msg');
+            const btn = document.querySelector('.btn-login');
+
+            // Limpiar error
+            errorMsg.textContent = '';
+
+            // Animación de botón
+            btn.textContent = 'Verificando ADN...';
+            btn.style.opacity = '0.8';
+
+            // Conectar a Neon a través de la API
+            fetch('http://localhost:8000/api/v1/login/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: user, password: pass })
+            })
+                .then(async response => {
+                    if (response.ok) {
+                        btn.textContent = 'Acceso Concedido';
+                        btn.style.background = 'linear-gradient(90deg, #00ff88, #00cc66)';
+                        btn.style.boxShadow = '0 0 20px rgba(0, 255, 136, 0.5)';
+
+                        // Guardamos la sesión en el navegador
+                        sessionStorage.setItem('astroAuth', 'true');
+
+                        // Reproducir voz robótica de bienvenida
+                        if ('speechSynthesis' in window) {
+                            const msg = new SpeechSynthesisUtterance();
+                            msg.text = '¡Bienvenido Armando! Acceso concedido al núcleo del sistema.';
+                            msg.lang = 'es-MX'; // Español de México
+                            msg.rate = 1.0;     // Velocidad normal
+                            msg.pitch = 0.9;    // Tono ligeramente más profundo para efecto cyborg
+                            window.speechSynthesis.speak(msg);
+                        }
+
+                        // Redirigir al dashboard (dar más tiempo para que termine de hablar)
+                        setTimeout(() => {
+                            window.location.href = 'index.html';
+                        }, 3500);
+                    } else {
+                        const errorData = await response.json();
+                        btn.textContent = 'Inicializar Sistema';
+                        btn.style.opacity = '1';
+                        errorMsg.textContent = errorData.detail || 'Acceso Denegado.';
+                    }
+                })
+                .catch(err => {
+                    btn.textContent = 'Inicializar Sistema';
+                    btn.style.opacity = '1';
+                    errorMsg.textContent = 'Error de conexión con el núcleo del sistema.';
+                    console.error(err);
+                });
+        });
+
+        // Lógica para mostrar/ocultar contraseña
+        document.getElementById('togglePasswordBtn').addEventListener('click', function () {
+            const passInput = document.getElementById('password');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                this.textContent = '🙈'; // Cambiar el icono al ocultar
+            } else {
+                passInput.type = 'password';
+                this.textContent = '👁️'; // Cambiar el icono al mostrar
+            }
+        });
+
+        // Si ya está logueado, redirigir automático
+        if (sessionStorage.getItem('astroAuth') === 'true') {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+
+</html>

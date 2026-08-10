@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astro POS - Dashboard Financiero</title>
+    <!-- Modern font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- Seguridad y Sesión -->
+    <script src="js/auth.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar glass-panel">
+            <div class="logo">
+                <img src="Logo_astro.png" alt="Astro POS" style="max-width: 150px; display: block; filter: drop-shadow(0 0 10px var(--astro-plasma)); margin-bottom: 10px;">
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Dashboard</a></li>
+                <li><a href="ventas.html">Punto de Venta</a></li>
+                <li><a href="historial.html">Historial de Ventas</a></li>
+                <li><a href="productos.html">Catálogo (SKUs)</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar glass-panel">
+                <div>
+                    <h1>Resumen Financiero</h1>
+                    <p class="welcome-text" id="welcome-date" style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 5px;"></p>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar">A</div>
+                    <span>Armando</span>
+                    <button class="logout-btn" onclick="logout()">⏻ Salir</button>
+                </div>
+            </header>
+
+            <section class="dashboard-widgets">
+                <!-- Stats Cards -->
+                <div class="card glass-panel gradient-border">
+                    <h3>Ingresos Totales</h3>
+                    <p class="amount" id="total-income">$0.00</p>
+                </div>
+                <div class="card glass-panel gradient-border">
+                    <h3>Egresos</h3>
+                    <p class="amount expense" id="total-expense">$0.00</p>
+                </div>
+                <div class="card glass-panel gradient-border">
+                    <h3>Ganancia Neta</h3>
+                    <p class="amount net" id="net-profit">$0.00</p>
+                </div>
+            </section>
+
+            <!-- Analytics Dashboard -->
+            <section class="analytics-section">
+                <div class="filters glass-panel">
+                    <h3>Filtros por Fecha</h3>
+                    <div class="date-pickers">
+                        <input type="date" id="start-date" class="date-input">
+                        <span> hasta </span>
+                        <input type="date" id="end-date" class="date-input">
+                        <button id="filter-btn" class="btn primary-btn">Filtrar</button>
+                        <button id="clear-btn" class="btn action-btn">Limpiar</button>
+                        <button class="btn filter-btn" data-filter="hoy" style="background: rgba(0, 240, 255, 0.1); border: 1px solid var(--astro-plasma);" onclick="quickFilter('hoy')">Hoy</button>
+                        <button class="btn filter-btn" data-filter="mes" style="background: rgba(0, 240, 255, 0.1); border: 1px solid var(--astro-plasma);" onclick="quickFilter('mes')">Mes</button>
+                        <button class="btn filter-btn" data-filter="año" style="background: rgba(0, 240, 255, 0.1); border: 1px solid var(--astro-plasma);" onclick="quickFilter('año')">Año</button>
+                    </div>
+                </div>
+                
+                <div class="analytics-grid">
+                    <!-- Gráfica -->
+                    <div class="chart-container glass-panel">
+                        <h3>Ingresos vs Ganancias Netas</h3>
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                    
+                    <!-- Top Productos -->
+                    <div class="top-products-container glass-panel">
+                        <h3>Top 5 Productos Vendidos</h3>
+                        <ul id="top-products-list" class="top-products-list">
+                            <!-- Se llena por JS -->
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        let salesChart = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Establecer bienvenida
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const todayStr = new Date().toLocaleDateString('es-ES', options);
+            document.getElementById('welcome-date').textContent = `Bienvenido Armando - ${todayStr}`;
+
+            loadDashboard();
+            
+            document.getElementById('filter-btn').addEventListener('click', () => {
+                const start = document.getElementById('start-date').value;
+                const end = document.getElementById('end-date').value;
+                applyCustomFilter();
+            });
+            
+            document.getElementById('clear-btn').addEventListener('click', () => {
+                document.getElementById('start-date').value = '';
+                document.getElementById('end-date').value = '';
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active-filter'));
+                loadDashboard();
+            });
+        });
+
+        function applyCustomFilter() {
+            const start = document.getElementById('start-date').value;
+            const end = document.getElementById('end-date').value;
+            if(!start || !end) {
+                alert("Por favor selecciona ambas fechas.");
+                return;
+            }
+            // Quitar clase visual porque es personalizado
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active-filter'));
+            loadDashboard(start, end);
+        }
+
+        async function loadDashboard(start = null, end = null) {
+            // Cargar KPIs
+            const stats = await API.getDashboardStats(start, end);
+            if(stats) {
+                document.getElementById('total-income').textContent = `$${stats.total_income.toFixed(2)}`;
+                document.getElementById('total-expense').textContent = `$${stats.total_expense.toFixed(2)}`;
+                document.getElementById('net-profit').textContent = `$${stats.net_profit.toFixed(2)}`;
+            }
+
+            // Cargar Top Productos
+            const products = await API.getTopProducts(start, end);
+            const list = document.getElementById('top-products-list');
+            list.innerHTML = '';
+            products.forEach(p => {
+                list.innerHTML += `
+                    <li class="top-product-item">
+                        <div class="product-info">
+                            <strong>${p.name}</strong>
+                            <small>${p.brand}</small>
+                        </div>
+                        <div class="product-stats">
+                            <span class="qty">${p.quantity} unid.</span>
+                        </div>
+                    </li>
+                `;
+            });
+
+            // Cargar Gráfica
+            const chartData = await API.getAnalyticsChart(start, end);
+            if(chartData) {
+                renderChart(chartData);
+            }
+        }
+
+        function quickFilter(type) {
+            // Actualizar clases visuales
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active-filter'));
+            const activeBtn = document.querySelector(`.filter-btn[data-filter="${type}"]`);
+            if(activeBtn) activeBtn.classList.add('active-filter');
+
+            const date = new Date();
+            let start, end;
+
+            if (type === 'hoy') {
+                start = end = date.toISOString().split('T')[0];
+            } else if (type === 'mes') {
+                start = new Date(date.getFullYear(), date.getMonth(), 1).toISOString().split('T')[0];
+                end = new Date(date.getFullYear(), date.getMonth() + 1, 0).toISOString().split('T')[0];
+            } else if (type === 'año') {
+                const year = date.getFullYear();
+                start = `${year}-01-01`;
+                end = `${year}-12-31`;
+            }
+
+            document.getElementById('start-date').value = start;
+            document.getElementById('end-date').value = end;
+            loadDashboard(start, end);
+        }
+
+        function renderChart(data) {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            if (salesChart) {
+                salesChart.destroy();
+            }
+
+            salesChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Ingresos Totales',
+                            data: data.incomes,
+                            borderColor: '#00f2fe',
+                            backgroundColor: 'rgba(0, 242, 254, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Ganancia Neta',
+                            data: data.profits,
+                            borderColor: '#4facfe',
+                            backgroundColor: 'rgba(79, 172, 254, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#fff' } }
+                    },
+                    scales: {
+                        y: { ticks: { color: '#aaa' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { ticks: { color: '#aaa' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                    }
+                }
+            });
+        }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+from pydantic import BaseModel
+from typing import List
+
+# Lo que nos enviará el frontend por cada producto vendido
+class SaleItemCreate(BaseModel):
+    barcode: str
+    quantity: int
+    final_price: float
+    reason_for_loss: str | None = None
+
+# La venta completa (una lista de los productos de arriba)
+class SaleCreate(BaseModel):
+    items: List[SaleItemCreate]
+    payment_method: str = "Efectivo"
+
+# Autenticación
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+

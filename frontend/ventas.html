@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astro POS - Punto de Venta</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Seguridad y Sesión -->
+    <script src="js/auth.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar glass-panel">
+            <div class="logo">
+                <img src="Logo_astro.png" alt="Astro POS" style="max-width: 150px; display: block; filter: drop-shadow(0 0 10px var(--astro-plasma)); margin-bottom: 10px;">
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Dashboard</a></li>
+                <li><a href="ventas.html" class="active">Punto de Venta</a></li>
+                <li><a href="historial.html">Historial de Ventas</a></li>
+                <li><a href="productos.html">Catálogo (SKUs)</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content pos-layout">
+            <header class="topbar glass-panel">
+                <div>
+                    <h1>Nueva Venta</h1>
+                    <p class="welcome-text" id="welcome-date" style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 5px;"></p>
+                </div>
+                <div class="user-profile">
+                    <button class="logout-btn" onclick="logout()">⏻ Salir</button>
+                </div>
+            </header>
+
+            <div class="pos-container">
+                <section class="products-area glass-panel" style="position: relative;">
+                    
+                    <!-- VISTA 1: MARCAS -->
+                    <div id="brands-view">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h2>Selecciona una Marca</h2>
+                        </div>
+                        <div id="brands-grid" class="dashboard-widgets" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; max-height: 65vh; overflow-y: auto;">
+                            <!-- JS injects brand cards here -->
+                        </div>
+                    </div>
+
+                    <!-- VISTA 2: PRODUCTOS -->
+                    <div id="products-view" style="display: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <button class="btn primary-btn" onclick="showBrandsView()">⬅ Volver a Marcas</button>
+                            <h2 id="current-brand-title" style="margin: 0; font-size: 1.5rem; text-transform: uppercase; color: var(--astro-plasma);">Marca</h2>
+                        </div>
+                        
+                        <div class="filters" style="display: flex; gap: 10px; margin-bottom: 1rem;">
+                            <input type="text" id="search-input" placeholder="Buscar producto o SKU..." style="padding: 0.5rem; border-radius: 5px; flex: 2; background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--astro-plasma);">
+                            <select id="category-filter" style="padding: 0.5rem; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid rgba(0,240,255,0.3); flex: 1;">
+                                <option value="">Todas las Categorías</option>
+                            </select>
+                        </div>
+
+                        <div id="products-grid" class="dashboard-widgets" style="max-height: 55vh; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">
+                            <!-- JS injects product cards here -->
+                        </div>
+                    </div>
+                    
+                </section>
+
+                <!-- Cart / Ticket Area -->
+                <section class="cart-area glass-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2>Ticket de Venta</h2>
+                        <button id="clear-cart-btn" class="btn" style="background: rgba(255,42,42,0.1); color: var(--danger-color); border: 1px solid var(--danger-color); padding: 5px 15px; font-size: 0.9rem;" onclick="clearCart()" disabled>🗑️ Vaciar</button>
+                    </div>
+                    <div class="cart-items" id="cart-items">
+                        <!-- Items will be added here -->
+                        <div class="empty-cart">El carrito está vacío</div>
+                    </div>
+                    <div class="cart-total gradient-border">
+                        <h3>Total a Cobrar</h3>
+                        <p id="cart-total-amount">$0.00</p>
+                    </div>
+                    <button id="checkout-btn" class="btn action-btn full-width" disabled>Cobrar Venta</button>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Payment Method -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content glass-panel" style="max-width: 400px; text-align: center;">
+            <h2 style="color: var(--astro-gold); margin-bottom: 10px;">Confirmar Venta</h2>
+            <p>Total a cobrar: <strong id="payment-total" style="font-size: 1.5rem; color: var(--success-color);"></strong></p>
+            <div style="margin: 1.5rem 0; text-align: left;">
+                <label style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">¿Método de Pago?</label>
+                <select id="payment-method-select" style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.5); border: 1px solid var(--astro-plasma); color: white; border-radius: 5px; font-size: 1rem;">
+                    <option value="Efectivo">💵 Efectivo</option>
+                    <option value="Tarjeta">💳 Tarjeta</option>
+                    <option value="Transferencia">📲 Transferencia / SPEI</option>
+                    <option value="Mercado Pago">🛍️ Mercado Pago</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button class="btn" style="background: var(--danger-color); color: white; border: none; font-weight: bold;" onclick="closePaymentModal()">Cancelar</button>
+                <button class="btn" style="background: var(--success-color);" id="confirm-payment-btn" onclick="processPayment()">Confirmar y Cobrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        // POS State
+        let allProducts = [];
+        let filteredProducts = [];
+        let brandImagesMap = {};
+        let activeBrand = null;
+        let globalGrandTotal = 0; // Para acceder desde el boton de cobrar
+        let cart = [];
+        
+        const brandsView = document.getElementById('brands-view');
+        const productsView = document.getElementById('products-view');
+        const brandsGrid = document.getElementById('brands-grid');
+        const productsGrid = document.getElementById('products-grid');
+        const currentBrandTitle = document.getElementById('current-brand-title');
+        
+        const cartItemsContainer = document.getElementById('cart-items');
+        const totalAmountEl = document.getElementById('cart-total-amount');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const clearCartBtn = document.getElementById('clear-cart-btn');
+        const searchInput = document.getElementById('search-input');
+        const categoryFilter = document.getElementById('category-filter');
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Establecer bienvenida
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const todayStr = new Date().toLocaleDateString('es-ES', options);
+            document.getElementById('welcome-date').textContent = `Bienvenido Armando - ${todayStr}`;
+
+            loadCart(); // Cargar carrito guardado
+            await loadInitialData();
+        });
+
+        async function loadInitialData() {
+            // Cargar datos en paralelo
+            const [prods, imagesMap] = await Promise.all([
+                API.getProducts(),
+                API.getBrandImages()
+            ]);
+            allProducts = prods;
+            brandImagesMap = imagesMap;
+            
+            renderBrands();
+        }
+
+        function saveCart() {
+            localStorage.setItem('astroCart', JSON.stringify(cart));
+        }
+
+        function loadCart() {
+            const saved = localStorage.getItem('astroCart');
+            if (saved) {
+                try {
+                    cart = JSON.parse(saved);
+                    updateCartUI();
+                } catch (e) {
+                    console.error("Error cargando carrito:", e);
+                }
+            }
+        }
+
+        function renderBrands() {
+            const brands = [...new Set(allProducts.map(p => p.marca).filter(Boolean))];
+            
+            brandsGrid.innerHTML = brands.map(brand => {
+                const normalizedBrand = brand.toLowerCase().trim();
+                const imageFile = brandImagesMap[normalizedBrand];
+                
+                // Count products for this brand
+                const productCount = allProducts.filter(p => p.marca === brand).length;
+                
+                // Si existe la imagen la usamos, si no, un fallback oscuro
+                const bgStyle = imageFile 
+                    ? `background-image: url('Marcas/${imageFile}'); background-size: contain; background-repeat: no-repeat; background-position: center;`
+                    : `background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center;`;
+
+                const escapedBrand = brand.replace(/"/g, '&quot;');
+
+                return `
+                    <div class="brand-card" data-brand="${escapedBrand}" onclick="showProductsForBrand(this.dataset.brand)">
+                        <div class="brand-img-container" style="${bgStyle}">
+                            ${!imageFile ? `<span style="color:var(--text-secondary);">Sin Logo</span>` : ''}
+                        </div>
+                        <div class="brand-name-container">
+                            <h3>${brand}</h3>
+                            <p style="color: var(--astro-plasma); font-size: 0.8rem; margin-top: 5px; text-transform: uppercase; font-weight: 600;">${productCount} ${productCount === 1 ? 'Producto' : 'Productos'}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showProductsForBrand(brand) {
+            activeBrand = brand;
+            currentBrandTitle.textContent = brand;
+            
+            // Ocultar vista de marcas, mostrar productos
+            brandsView.style.display = 'none';
+            productsView.style.display = 'block';
+            
+            // Llenar filtros de categoría SOLO para esta marca
+            const brandProducts = allProducts.filter(p => p.marca === brand);
+            const categories = [...new Set(brandProducts.map(p => p.categoria).filter(Boolean))];
+            categoryFilter.innerHTML = '<option value="">Todas las Categorías</option>';
+            categories.forEach(c => categoryFilter.innerHTML += `<option value="${c}">${c}</option>`);
+            
+            // Limpiar buscador y renderizar
+            searchInput.value = '';
+            categoryFilter.value = '';
+            filterCatalog();
+        }
+
+        function showBrandsView() {
+            activeBrand = null;
+            productsView.style.display = 'none';
+            brandsView.style.display = 'block';
+        }
+
+        function filterCatalog() {
+            if (!activeBrand) return;
+            
+            const term = searchInput.value.toLowerCase();
+            const cat = categoryFilter.value;
+
+            filteredProducts = allProducts.filter(p => {
+                const matchBrand = p.marca === activeBrand;
+                const matchTerm = p.nombre.toLowerCase().includes(term) || p.codigo.toLowerCase().includes(term);
+                const matchCat = cat === '' || p.categoria === cat;
+                return matchBrand && matchTerm && matchCat;
+            });
+            renderProducts();
+        }
+
+        searchInput.addEventListener('input', filterCatalog);
+        categoryFilter.addEventListener('change', filterCatalog);
+
+        function renderProducts() {
+            if(filteredProducts.length === 0) {
+                productsGrid.innerHTML = '<p style="color:var(--text-secondary); grid-column: 1/-1;">No se encontraron productos.</p>';
+                return;
+            }
+
+            productsGrid.innerHTML = filteredProducts.map(p => `
+                <div class="product-card" onclick="addToCart('${p.codigo}')">
+                    <div class="status-indicator status-${p.semaforo}"></div>
+                    <h4>${p.nombre}</h4>
+                    <p class="brand-text">${p.marca || 'N/A'} | ${p.categoria || 'N/A'}</p>
+                    <div class="price-info">
+                        <small>Costo: $${p.costo.toFixed(2)}</small>
+                        <span class="suggested-price">Sug: $${p.precio_sugerido.toFixed(2)}</span>
+                    </div>
+                    <small>Stock: ${p.stock}</small>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(barcode) {
+            const product = allProducts.find(p => p.codigo === barcode);
+            if(!product) return;
+            if(product.stock <= 0) {
+                alert(`El producto ${product.nombre} está agotado (Rojo).`);
+                return;
+            }
+
+            const existing = cart.find(item => item.barcode === barcode);
+            if(existing) {
+                if (existing.quantity >= product.stock) {
+                    alert(`No hay suficiente stock. Disponible: ${product.stock}`);
+                    return;
+                }
+                existing.quantity++;
+            } else {
+                cart.push({
+                    barcode: product.codigo,
+                    name: product.nombre,
+                    cost: product.costo,
+                    suggested_price: product.precio_sugerido, // tracking the original
+                    quantity: 1,
+                    final_price: product.precio_sugerido,
+                    reason_for_loss: ''
+                });
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(barcode) {
+            cart = cart.filter(item => item.barcode !== barcode);
+            updateCartUI();
+        }
+
+        function clearCart() {
+            if (cart.length === 0) return;
+            if (confirm("¿Estás seguro de que deseas vaciar el ticket completo? Esta acción eliminará todos los productos agregados.")) {
+                cart = [];
+                saveCart();
+                updateCartUI();
+            }
+        }
+
+        function updateCartItem(barcode, field, value) {
+            const item = cart.find(i => i.barcode === barcode);
+            if(item) {
+                item[field] = value;
+                saveCart();
+                updateCartUI();
+            }
+        }
+
+        function updateCartUI() {
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<div class="empty-cart">El carrito está vacío</div>';
+                checkoutBtn.disabled = true;
+                if (clearCartBtn) clearCartBtn.disabled = true;
+                totalAmountEl.textContent = '$0.00';
+                return;
+            }
+
+            checkoutBtn.disabled = false;
+            if (clearCartBtn) clearCartBtn.disabled = false;
+            let grandTotal = 0;
+
+            cartItemsContainer.innerHTML = cart.map((item, index) => {
+                const finalP = parseFloat(item.final_price);
+                const isLoss = finalP < item.cost;
+                const isDiff = finalP !== item.suggested_price;
+                const total = item.quantity * finalP;
+                grandTotal += total;
+
+                return `
+                <div class="cart-item" style="flex-direction: column; align-items: stretch; gap: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div class="item-info">
+                            <h4>${item.name}</h4>
+                            <small>Costo: $${item.cost.toFixed(2)} | Sugerido: $${item.suggested_price.toFixed(2)}</small>
+                        </div>
+                        <button class="btn" style="background:var(--danger-color); padding: 5px 10px;" onclick="removeFromCart('${item.barcode}')">X</button>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label style="font-size: 0.8rem; color:var(--text-secondary)">Cantidad:</label>
+                            <input type="number" min="1" value="${item.quantity}" onchange="updateCartItem('${item.barcode}', 'quantity', parseInt(this.value))" style="width:100%; padding: 5px; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--astro-plasma);">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.8rem; color:var(--text-secondary)">Precio a cobrar ($):</label>
+                            <input type="number" step="0.01" value="${item.final_price}" onchange="updateCartItem('${item.barcode}', 'final_price', parseFloat(this.value))" style="width:100%; padding: 5px; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid ${isLoss ? 'var(--danger-color)' : (isDiff ? 'var(--astro-gold)' : 'var(--success-color)')};">
+                        </div>
+                    </div>
+
+                    ${isDiff ? `
+                        <div>
+                            <label style="font-size: 0.8rem; color:${isLoss ? 'var(--danger-color)' : 'var(--astro-gold)'}">${isLoss ? '⚠️ Se venderá con pérdida. Motivo obligatorio:' : 'Observaciones (Cambio de precio):'}</label>
+                            <input type="text" value="${item.reason_for_loss}" placeholder="Ej: Patrocinio, Descuento amigo, Venta Polanco..." onchange="updateCartItem('${item.barcode}', 'reason_for_loss', this.value)" style="width:100%; padding: 5px; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid ${isLoss ? 'var(--danger-color)' : 'var(--astro-gold)'};">
+                        </div>
+                    ` : ''}
+                    <div style="text-align: right; font-weight: bold; color: var(--success-color);">
+                        Subtotal: $${total.toFixed(2)}
+                    </div>
+                </div>
+                `;
+            }).join('');
+            
+            globalGrandTotal = grandTotal; // Guardar en variable global
+            totalAmountEl.textContent = `$${grandTotal.toFixed(2)}`;
+            saveCart(); // Guardar cambios en el carrito
+        }
+
+        checkoutBtn.addEventListener('click', () => {
+            if(cart.length === 0) return;
+            
+            // Validar pérdidas
+            for(let item of cart) {
+                if(item.final_price < item.cost && !item.reason_for_loss.trim()) {
+                    alert(`El producto "${item.name}" se está cobrando por debajo del costo ($${item.cost}). Debes escribir el motivo.`);
+                    return;
+                }
+            }
+
+            // Mostrar Modal usando globalGrandTotal
+            document.getElementById('payment-total').textContent = `$${globalGrandTotal.toFixed(2)}`;
+            document.getElementById('payment-modal').style.display = 'block';
+        });
+
+        function closePaymentModal() {
+            document.getElementById('payment-modal').style.display = 'none';
+        }
+
+        async function processPayment() {
+            const btn = document.getElementById('confirm-payment-btn');
+            btn.disabled = true;
+            btn.textContent = 'Procesando...';
+            
+            try {
+                const method = document.getElementById('payment-method-select').value;
+                
+                // Enviar la venta completa al backend
+                const itemsPayload = cart.map(item => ({
+                    barcode: item.barcode,
+                    quantity: item.quantity,
+                    final_price: item.final_price,
+                    reason_for_loss: item.final_price !== item.suggested_price ? item.reason_for_loss : null
+                }));
+
+                const saleData = {
+                    items: itemsPayload,
+                    total: globalGrandTotal,
+                    paymentMethod: method
+                };
+
+                const response = await API.createSale(saleData);
+                
+                // Reproducir voz
+                if ('speechSynthesis' in window) {
+                    const msg = new SpeechSynthesisUtterance(`Venta registrada exitosamente. Cobrar ${response.total_cobrar} pesos en ${method}.`);
+                    msg.lang = 'es-MX';
+                    msg.rate = 1.1;
+                    window.speechSynthesis.speak(msg);
+                }
+
+                alert(`¡Venta completada!\nTotal cobrado: $${response.total_cobrar.toFixed(2)}\nGanancia Neta: $${response.ganancia_neta.toFixed(2)}`);
+                
+                // Limpiar carrito (incluyendo localStorage)
+                cart = [];
+                saveCart();
+                updateCartUI();
+                
+                // Recargar productos para actualizar stock
+                allProducts = await API.getProducts();
+                filterCatalog();
+                closePaymentModal();
+                btn.disabled = false;
+                btn.textContent = 'Confirmar y Cobrar';
+            } catch (error) {
+                alert(error.message);
+                btn.disabled = false;
+                btn.textContent = 'Confirmar y Cobrar';
+            }
+        }
+    </script>
+</body>
+</html>
