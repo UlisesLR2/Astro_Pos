@@ -929,6 +929,17 @@ body {
         overflow-y: visible; /* Let the body scroll */
     }
 
+    .filters {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+    
+    .date-pickers {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
     .topbar {
         padding: 1rem;
         flex-direction: column;

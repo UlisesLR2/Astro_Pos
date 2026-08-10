@@ -39,7 +39,7 @@
 
             <div class="dashboard-widgets" style="display: block; margin-top: 2rem;">
                 <section class="glass-panel" style="margin-bottom: 1.5rem;">
-                    <div style="display: flex; gap: 1rem; align-items: flex-end;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
                         <div>
                             <label style="display:block; color:var(--text-secondary); font-size:0.85rem; margin-bottom:5px;">Desde:</label>
                             <input type="date" id="start-date" style="padding: 0.5rem; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--astro-plasma);">
@@ -57,7 +57,7 @@
                         <button class="btn filter-btn" data-filter="año" style="background: rgba(0, 240, 255, 0.1); border: 1px solid var(--astro-plasma);" onclick="quickFilter('año')">Año</button>
                     </div>
 
-                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; align-items: flex-end; gap: 1rem;">
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem;">
                         <div>
                             <label style="display:block; color:var(--text-secondary); font-size:0.85rem; margin-bottom:5px;">🔍 Buscar por # Ticket:</label>
                             <input type="number" id="search-ticket-id" placeholder="Ej: 25" style="padding: 0.5rem; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--astro-plasma);">
