@@ -36,55 +36,84 @@ def update_stock(barcode: str, stock_data: StockUpdate, db: Session = Depends(ge
     db.commit()
     return {"message": "Stock actualizado exitosamente", "new_stock": active_price.stock}
 
-import os
 @router.get("/brand-images")
 def get_brand_images():
-    from pathlib import Path
-    
-    # Resolver la ruta dinámicamente:
-    # __file__ es backend/app/routes.py
-    # parent.parent.parent es la raíz del proyecto (Astro_Pos)
-    BASE_DIR = Path(__file__).resolve().parent.parent.parent
-    marcas_dir = BASE_DIR / "frontend" / "Marcas"
-    
+    """Devuelve un diccionario estático para mapear las marcas con sus imágenes."""
+    base_map = {
+        "applied nutrition": "Applied_Nutrition.jpg",
+        "bsn": "BSN.jpg",
+        "bebidas bloom": "Bebidas_Bloom.jpg",
+        "bebidas raw nutrition": "Bebidas_Raw_Nutrition.jpg",
+        "bebidas ryse": "Bebidas_Ryse.jpg",
+        "bebidas applied": "Bebidas_applied.jpg",
+        "bebidas applied nutrition": "Bebidas_applied_nutrition.jpg",
+        "bebidas optimum nutrition": "Bebidas_optimum_nutrition.jpg",
+        "biosport": "Biosport.jpg",
+        "cellucor": "Cellucor.jpg",
+        "dymatize": "Dymatize.jpg",
+        "evogen": "Evogen.jpg",
+        "fit butters": "Fit_Butters.jpg",
+        "gat sport": "Gat_sport.jpg",
+        "hi tech": "Hi_Tech.jpg",
+        "incluye shaker shadow": "Incluye_Shaker_shadow.jpg",
+        "insane labz": "Insane_Labz.jpg",
+        "isopure": "Isopure.jpg",
+        "lander fit": "Lander_Fit.jpg",
+        "muscle sport": "Muscle_sport.jpg",
+        "mutant": "Mutant.jpg",
+        "myprotein": "Myprotein.jpg",
+        "nutrex": "Nutrex.jpg",
+        "pvl": "PVL.jpg",
+        "prosupps": "Prosupps.jpg",
+        "psycho pharma": "Psycho_pharma.jpg",
+        "pump sauce": "Pump_Sauce.jpg",
+        "raw": "RAW.jpg",
+        "raze": "Raze.jpg",
+        "revive": "Revive.jpg",
+        "saiyan labz": "Saiyan_Labz.jpg",
+        "samples": "Samples.jpg",
+        "shaker": "Shaker.jpg",
+        "skulls nutrition": "Skulls_nutrition.jpg",
+        "smash": "Smash.jpg",
+        "snacks applied nutrition": "Snacks_Applied_Nutrition.jpg",
+        "snacks bsn": "Snacks_BSN.jpg",
+        "snacks barebells": "Snacks_Barebells.jpg",
+        "snacks muscle sandwich": "Snacks_Muscle_Sandwich.jpg",
+        "snacks raw nutrition": "Snacks_Raw_Nutrition.jpg",
+        "snacks whoopie muscle sport": "Snacks_Whoopie_Muscle_Sport.jpg",
+        "snacks my protein": "Snacks_my_protein.jpg",
+        "terror labz": "Terror_Labz.jpg"
+    }
+
     mapping = {}
-    if marcas_dir.exists():
-        base_map = {}
-        for filename in os.listdir(marcas_dir):
-            if filename.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
-                # Normalizamos: quitamos extensión, cambiamos _ por espacio, y minúsculas
-                base_name = os.path.splitext(filename)[0]
-                normalized_name = base_name.replace('_', ' ').lower()
-                base_map[normalized_name] = filename
-                
-        mapping.update(base_map)
-        
-        # Mapeo manual (Alias) para las marcas que no coinciden exactamente
-        aliases = {
-            "hi-tech": "hi tech",
-            "snacks-fit butter's": "fit butters",
-            "my protein": "myprotein",
-            "landerfit": "lander fit",
-            "raw nutrition": "raw",
-            "incluye shaker(no aplica en promociones)": "incluye shaker shadow",
-            "bebidas-bloom": "bebidas bloom",
-            "bebidas-ryse": "bebidas ryse",
-            "bebidas-applied": "bebidas applied",
-            "bebidas-applied nutrition": "bebidas applied nutrition",
-            "bebidas-optimum nutrition": "bebidas optimum nutrition",
-            "snacks-muscle sandwich": "snacks muscle sandwich",
-            "snacks-barebells": "snacks barebells",
-            "snacks-whoopie muscle sport": "snacks whoopie muscle sport",
-            "snacks-my protein": "snacks my protein",
-            "snacks-bsn": "snacks bsn",
-            "snacks-applied nutrition": "snacks applied nutrition",
-            "snacks-raw nutrition": "snacks raw nutrition"
-        }
-        
-        for db_name, file_norm in aliases.items():
-            if file_norm in base_map:
-                mapping[db_name] = base_map[file_norm]
-                
+    mapping.update(base_map)
+    
+    # Mapeo manual (Alias) para las marcas que no coinciden exactamente
+    aliases = {
+        "hi-tech": "hi tech",
+        "snacks-fit butter's": "fit butters",
+        "my protein": "myprotein",
+        "landerfit": "lander fit",
+        "raw nutrition": "raw",
+        "incluye shaker(no aplica en promociones)": "incluye shaker shadow",
+        "bebidas-bloom": "bebidas bloom",
+        "bebidas-ryse": "bebidas ryse",
+        "bebidas-applied": "bebidas applied",
+        "bebidas-applied nutrition": "bebidas applied nutrition",
+        "bebidas-optimum nutrition": "bebidas optimum nutrition",
+        "snacks-muscle sandwich": "snacks muscle sandwich",
+        "snacks-barebells": "snacks barebells",
+        "snacks-whoopie muscle sport": "snacks whoopie muscle sport",
+        "snacks-my protein": "snacks my protein",
+        "snacks-bsn": "snacks bsn",
+        "snacks-applied nutrition": "snacks applied nutrition",
+        "snacks-raw nutrition": "snacks raw nutrition"
+    }
+    
+    for db_name, file_norm in aliases.items():
+        if file_norm in base_map:
+            mapping[db_name] = base_map[file_norm]
+            
     return mapping
 
 @router.get("/products/")
