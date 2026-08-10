@@ -39,10 +39,16 @@ def update_stock(barcode: str, stock_data: StockUpdate, db: Session = Depends(ge
 import os
 @router.get("/brand-images")
 def get_brand_images():
-    """Lee la carpeta Marcas y devuelve un diccionario normalizado para mapear con la BD."""
-    marcas_dir = r"C:\Astro_Pos\frontend\Marcas"
+    from pathlib import Path
+    
+    # Resolver la ruta dinámicamente:
+    # __file__ es backend/app/routes.py
+    # parent.parent.parent es la raíz del proyecto (Astro_Pos)
+    BASE_DIR = Path(__file__).resolve().parent.parent.parent
+    marcas_dir = BASE_DIR / "frontend" / "Marcas"
+    
     mapping = {}
-    if os.path.exists(marcas_dir):
+    if marcas_dir.exists():
         base_map = {}
         for filename in os.listdir(marcas_dir):
             if filename.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
